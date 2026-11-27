@@ -1,0 +1,33 @@
+.nalichno-picking-bin {
+    white-space: nowrap;
+}
+
+.nalichno-warehouse-workflow {
+    padding: 16px;
+    margin-top: 20px;
+}
+
+.nalichno-picking-print {
+    font: 15px sans-serif;
+    padding: 24px;
+}
+
+.nalichno-picking-print table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.nalichno-picking-print th,
+.nalichno-picking-print td {
+    border: 1px solid #aaa;
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.nalichno-picking-print thead { display: table-header-group; }
+.nalichno-picking-print tr { break-inside: avoid; }
+
+@media print {
+    .nalichno-picking-print button { display: none; }
+}

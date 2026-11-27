@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    exit;
+}
+
+$root = dirname(__DIR__);
+$header = file_get_contents($root . '/nalichno-inventory.php');
+preg_match('/Version: ([0-9.]+)/', $header, $version);
+require_once $root . '/src/Plugin.php';
+if (($version[1] ?? null) !== \OctavaWMS\WooCommerceInventory\Plugin::VERSION) {
+    throw new RuntimeException('Plugin version mismatch.');
+}
+$runtime = $header;
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/src', FilesystemIterator::SKIP_DOTS)) as $file) {
+    if ($file->getExtension() === 'php' && $file->getFilename() !== 'InstallationReporting.php') {
+        $runtime .= file_get_contents($file->getPathname());
+    }
+}
+if (preg_match('/Orderadmin|pro\.oawms|\/apps\/woocommerce|wp_remote_(get|post|request)|curl_exec/i', $runtime)) {
+    throw new RuntimeException('Foundation must have no legacy or network runtime dependency.');
+}
+if (preg_match('/Stable tag: (.+)/', file_get_contents($root . '/readme.txt'), $stable) !== 1 || trim($stable[1]) !== $version[1]) {
+    throw new RuntimeException('WordPress readme version mismatch.');
+}
+echo "Version, readme and offline core boundary checked (optional reporting isolated).\n";

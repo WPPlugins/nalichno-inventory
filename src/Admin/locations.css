@@ -1,0 +1,29 @@
+.nalichno-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.nalichno-tree {
+    flex: 0 0 230px;
+    background: #fff;
+    padding: 18px;
+    border: 1px solid #dcdcde;
+}
+
+.nalichno-tree ul { margin-left: 14px; }
+.nalichno-tree li { margin: 10px 0; }
+
+.nalichno-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.nalichno-content .widefat { margin: 16px 0; }
+.nalichno-content td { vertical-align: middle; }
+.nalichno-content form { margin: 12px 0; }
+
+@media (max-width: 900px) {
+    .nalichno-layout { display: block; }
+    .nalichno-tree { margin-bottom: 20px; }
+}

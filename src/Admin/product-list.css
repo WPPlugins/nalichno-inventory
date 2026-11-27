@@ -1,0 +1,45 @@
+/* Scope every rule to WooCommerce Products; retain native Screen Options/mobile rows. */
+.post-type-product .wp-list-table .column-nalichno_inventory {
+    width: 14rem;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+}
+.post-type-product .nalichno-product-list-summary {
+    display: grid;
+    gap: 5px;
+    line-height: 1.5;
+    font-size: 12px;
+    max-width: 14rem;
+}
+.post-type-product .nalichno-product-list-summary strong {
+    color: #263e55;
+    font-size: 13px;
+    font-weight: 600;
+}
+.post-type-product .nalichno-product-list-summary a { width: fit-content; }
+.post-type-product .nalichno-product-list-scroll {
+    clear: both;
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid transparent;
+}
+.post-type-product .nalichno-product-list-scroll:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+@media (max-width: 782px) {
+    .post-type-product .wp-list-table .column-nalichno_inventory { width: auto; }
+    .post-type-product .nalichno-product-list-scroll { overflow: visible; }
+    .post-type-product .nalichno-product-list-summary { max-width: none; }
+}
+.post-type-product .nalichno-product-list-hint { margin: 8px 0; }
+.post-type-product .nalichno-product-list-hint[hidden] { display: none; }
+@media (min-width: 783px) {
+    .post-type-product .nalichno-product-list-scroll .wp-list-table {
+        min-width: var(--nalichno-list-min-width, 0);
+    }
+}

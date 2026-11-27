@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    exit;
+}
+
+require __DIR__ . '/check-package.php' . (str_ends_with(__FILE__, '.txt') ? '.txt' : '');
+$slug = 'nalichno-inventory';
+$target = $root . '/dist/' . $slug . '-' . $version[1] . '.zip';
+if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0755, true)) {
+    throw new RuntimeException('Cannot create distribution directory.');
+}
+$zip = new ZipArchive();
+if ($zip->open($target, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+    throw new RuntimeException('Cannot create ZIP.');
+}
+$files = ['nalichno-inventory.php', 'uninstall.php', 'readme.txt', 'LICENSE'];
+foreach (['src'] as $dir) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/' . $dir, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if ($file->isFile() && !$file->isLink()) {
+            $files[] = substr($file->getPathname(), strlen($root) + 1);
+        }
+    }
+}
+sort($files);
+foreach ($files as $file) {
+    if (!$zip->addFile($root . '/' . $file, $slug . '/' . $file)) {
+        throw new RuntimeException('Cannot add distribution file.');
+    }
+    $zip->setMtimeName($slug . '/' . $file, 946684800);
+}
+foreach (['build.php', 'check-package.php'] as $script) {
+    $source = __DIR__ . '/' . $script . (str_ends_with(__FILE__, '.txt') ? '.txt' : '');
+    $entry = $slug . '/scripts/' . $script . '.txt';
+    if (!$zip->addFile($source, $entry)) {
+        throw new RuntimeException('Cannot add build source.');
+    }
+    $zip->setMtimeName($entry, 946684800);
+}
+if (!$zip->close()) {
+    throw new RuntimeException('Cannot finish ZIP.');
+}
+echo $target . "\nSHA256 " . hash_file('sha256', $target) . "\n";
