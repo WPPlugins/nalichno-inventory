@@ -6,7 +6,7 @@ namespace OctavaWMS\WooCommerceInventory\Admin;
 
 use OctavaWMS\WooCommerceInventory\{Catalogue, Permissions};
 use OctavaWMS\WooCommerceInventory\Storage\{Commands, Database, Schema, Stock, StorageException};
-use OctavaWMS\WooCommerceInventory\Warehouse\Availability;
+use OctavaWMS\WooCommerceInventory\Warehouse\{Availability, PickingList};
 use OctavaWMS\WooCommerceInventory\Workflow\{Enrollment, Orders, Projection};
 use Throwable;
 
@@ -193,13 +193,29 @@ final class WorkflowScreen
         if (!$state || $state['demand'] === [] || !in_array($state['state'], ['reserved', 'picked', 'dispatched'], true)) {
             return false;
         }
+        $reserved = $state['state'] === 'reserved';
+        $suggestions = $reserved ? (new PickingList(new Availability($this->db)))->forReservation($state['demand']) : [];
+        $picks = match ($state['state']) {
+            'reserved' => [],
+            'dispatched' => $state['dispatch']['picks'],
+            default => $service->picks($order->get_id()),
+        };
+        $heading = $reserved ? __('Suggested room / bin', 'nalichno-inventory') : __('Confirmed Room / bin', 'nalichno-inventory');
         echo '<p>' . esc_html__('Recorded warehouse workflow. Viewing or printing does not reserve, pick or dispatch stock.', 'nalichno-inventory') . '</p>';
-        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Product', 'nalichno-inventory') . '</th><th>' . esc_html__('Units', 'nalichno-inventory') . '</th><th>' . esc_html__('Confirmed Room / bin', 'nalichno-inventory') . '</th><th>' . esc_html__('Status', 'nalichno-inventory') . '</th></tr></thead><tbody>';
-        $picks = $state['state'] === 'dispatched' ? $state['dispatch']['picks'] : $service->picks($order->get_id());
+        if ($reserved) {
+            echo '<p>' . esc_html__('Awaiting picking confirmation', 'nalichno-inventory') . '</p>';
+        }
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html__('Product', 'nalichno-inventory') . '</th><th>' . esc_html__('Units', 'nalichno-inventory') . '</th><th>' . esc_html($heading) . '</th><th>' . esc_html__('Status', 'nalichno-inventory') . '</th></tr></thead><tbody>';
         foreach ($state['demand'] as $item => $line) {
             echo '<tr><td>' . esc_html(Catalogue::label(Catalogue::product($line['product_id']))) . '</td><td>' . (int) $line['quantity'] . '</td><td>';
-            if ($state['state'] === 'reserved') {
-                echo esc_html__('Awaiting picking confirmation', 'nalichno-inventory');
+            if ($reserved) {
+                $plan = $suggestions[$item];
+                foreach ($plan['suggestions'] as $bin) {
+                    echo '<p>' . esc_html($bin['room'] . ' / ' . $bin['bin']) . ': <strong>' . (int) $bin['quantity'] . '</strong></p>';
+                }
+                if ($plan['shortage'] > 0) {
+                    echo '<p>' . esc_html__('Shortage', 'nalichno-inventory') . ': <strong>' . (int) $plan['shortage'] . '</strong></p>';
+                }
             }
             foreach ($picks as $pick) {
                 if ((int) $pick['order_item_id'] !== (int) $item) {

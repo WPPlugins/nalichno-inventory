@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nalichno Inventory for WooCommerce
  * Description: Local warehouse locations and inventory foundation, independent of shipping and cloud accounts.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: OctavaWMS
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html

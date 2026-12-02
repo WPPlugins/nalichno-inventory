@@ -12,7 +12,7 @@ use Throwable;
 
 final class Plugin
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.1.1';
 
     public static function activate(bool $networkWide = false): void
     {

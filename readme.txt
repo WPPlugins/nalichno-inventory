@@ -4,7 +4,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,9 @@ Warehouse tables and data are retained. Include them in backups.
 3. Inventory workbench with sample products, quantities and allocation status.
 
 == Changelog ==
+
+= 1.1.1 =
+* Show suggested warehouse rooms, bins, and quantities for reserved items on the order screen and printable picking list. The recorded location appears after staff confirm the pick.
 
 = 1.1.0 =
 * Let customers order enrolled products for an external warehouse transfer when local sellable stock is zero.

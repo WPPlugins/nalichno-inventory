@@ -15,6 +15,18 @@ final class PickingList
     {
     }
 
+    public function forReservation(array $demand): array
+    {
+        $positions = $this->availability->unpickedPositions(array_column($demand, 'product_id'));
+        $result = [];
+        foreach ($demand as $itemId => $line) {
+            $productId = $line['product_id'];
+            $positions[$productId] ??= [];
+            $result[$itemId] = self::suggest($positions[$productId], $line['quantity']);
+        }
+        return $result;
+    }
+
     public function forOrder(\WC_Order $order): array
     {
         $remaining = [];
@@ -49,19 +61,10 @@ final class PickingList
                     if (!$stock['consistent'] || $stock['reserved'] > 0 || $stock['held'] > 0) {
                         $line['state'] = 'review';
                     } else {
-                        $needed = (int) $quantity;
-                        foreach ($stock['positions'] as &$position) {
-                            if (!$position['pickable'] || $position['quantity'] <= 0 || $needed === 0) {
-                                continue;
-                            }
-                            $take = min($needed, $position['quantity']);
-                            $line['suggestions'][] = ['location_id' => $position['id'], 'room' => $position['room'], 'bin' => $position['code'], 'quantity' => $take];
-                            $position['quantity'] -= $take;
-                            $needed -= $take;
-                        }
-                        unset($position);
-                        $line['shortage'] = $needed;
-                        $line['state'] = $needed > 0 ? 'shortage' : 'ready';
+                        $plan = self::suggest($stock['positions'], (int) $quantity);
+                        $line['suggestions'] = $plan['suggestions'];
+                        $line['shortage'] = $plan['shortage'];
+                        $line['state'] = $plan['shortage'] > 0 ? 'shortage' : 'ready';
                     }
                 }
                 unset($stock);
@@ -80,5 +83,24 @@ final class PickingList
             $result['lines'][] = $line;
         }
         return $result;
+    }
+
+    private static function suggest(array &$positions, int $needed): array
+    {
+        $suggestions = [];
+        foreach ($positions as &$position) {
+            if ($needed === 0) {
+                break;
+            }
+            if (!$position['pickable'] || $position['quantity'] <= 0) {
+                continue;
+            }
+            $take = min($needed, $position['quantity']);
+            $suggestions[] = ['location_id' => $position['id'], 'room' => $position['room'], 'bin' => $position['code'], 'quantity' => $take];
+            $position['quantity'] -= $take;
+            $needed -= $take;
+        }
+        unset($position);
+        return ['suggestions' => $suggestions, 'shortage' => $needed];
     }
 }
